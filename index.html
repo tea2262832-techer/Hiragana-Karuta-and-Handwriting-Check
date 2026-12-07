@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ひらがな かるた＆かきかたマスター</title>
+  <!-- Google Fonts: 教科書体に近い字形の「Klee One」を読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       基本変数・リセット・教科書体フォント設定
+       ========================================================================== */
+    :root {
+      --font-kyokasho: 'UD Digi Kyokasho N-R', 'UD Digi Kyokasho NK-R', 'UD デジタル 教科書体 N-R', 'Klee One', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+      --bg-cream: #FFFDF7;
+      --bg-pattern: #F6EFE2;
+      --primary: #FF8A3D;
+      --primary-dark: #E06B1F;
+      --secondary: #38B2AC;
+      --secondary-dark: #288A85;
+      --accent-blue: #4299E1;
+      --accent-blue-dark: #2B6CB0;
+      --accent-pink: #ED64A6;
+      --accent-green: #48BB78;
+      --accent-green-dark: #2F855A;
+      --text-main: #2D3748;
+      --text-sub: #718096;
+      --card-bg: #FFFFFF;
+      --card-border: #E2D6C1;
+      --grid-border: #4A5568;
+      --grid-guide: #A0AEC0;
+      --shadow-sm: 0 3px 0 rgba(0, 0, 0, 0.12);
+      --shadow-md: 0 6px 16px rgba(45, 55, 72, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: var(--font-kyokasho);
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(var(--bg-pattern) 2px, transparent 2px),
+        radial-gradient(var(--bg-pattern) 2px, var(--bg-cream) 2px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       画面コンテナ（1画面完結・スクロールなし）
+       ========================================================================== */
+    #app {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 1.5vh, 18px) clamp(12px, 2vw, 28px);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       共通ボタンデザイン（立体感・押しやすさ重視）
+       ========================================================================== */
+    .btn {
+      font-family: var(--font-kyokasho);
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45em;
+      padding: clamp(10px, 1.6vh, 16px) clamp(20px, 2.8vw, 36px);
+      font-size: clamp(16px, 2.3vh, 24px);
+      color: #FFFFFF;
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #FF9E5E 0%, var(--primary) 100%);
+      box-shadow: 0 5px 0 var(--primary-dark), 0 8px 16px rgba(224, 107, 31, 0.28);
+    }
+    .btn-primary:active {
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #4FD1C5 0%, var(--secondary) 100%);
+      box-shadow: 0 5px 0 var(--secondary-dark), 0 8px 16px rgba(40, 138, 133, 0.25);
+    }
+    .btn-secondary:active {
+      box-shadow: 0 2px 0 var(--secondary-dark);
+    }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #63B3ED 0%, var(--accent-blue) 100%);
+      box-shadow: 0 5px 0 var(--accent-blue-dark), 0 8px 16px rgba(43, 108, 176, 0.25);
+    }
+    .btn-blue:active {
+      box-shadow: 0 2px 0 var(--accent-blue-dark);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #68D391 0%, var(--accent-green) 100%);
+      box-shadow: 0 5px 0 var(--accent-green-dark), 0 8px 16px rgba(47, 133, 90, 0.25);
+    }
+    .btn-green:active {
+      box-shadow: 0 2px 0 var(--accent-green-dark);
+    }
+
+    .btn-neutral {
+      background: #EDF2F7;
+      color: #4A5568;
+      border: 2px solid #CBD5E0;
+      box-shadow: 0 4px 0 #CBD5E0;
+    }
+    .btn-neutral:active {
+      box-shadow: 0 1px 0 #CBD5E0;
+    }
+
+    /* ==========================================================================
+       1. スタート画面
+       ========================================================================== */
+    .start-card {
+      background: #FFFFFF;
+      border: 4px solid #FBD38D;
+      border-radius: 32px;
+      padding: clamp(24px, 4vh, 44px) clamp(28px, 5vw, 64px);
+      max-width: 820px;
+      width: 92%;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(221, 107, 32, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(14px, 2.4vh, 24px);
+    }
+
+    .title-badge {
+      background: #FEF3C7;
+      color: #D97706;
+      font-weight: 600;
+      font-size: clamp(14px, 2vh, 18px);
+      padding: 6px 20px;
+      border-radius: 999px;
+      border: 2px solid #FCD34D;
+    }
+
+    .app-title {
+      font-size: clamp(28px, 5.2vh, 52px);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #2D3748;
+      letter-spacing: 0.04em;
+    }
+
+    .app-title span {
+      color: var(--primary);
+    }
+
+    .flow-preview {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: clamp(8px, 1.5vw, 16px);
+      width: 100%;
+    }
+
+    .flow-chip {
+      background: #F7FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: clamp(8px, 1.3vh, 12px) clamp(12px, 1.8vw, 18px);
+      font-size: clamp(14px, 2vh, 18px);
+      font-weight: 600;
+      color: #4A5568;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .start-note {
+      font-size: clamp(13px, 1.8vh, 16px);
+      color: var(--text-sub);
+    }
+
+    .btn-start-big {
+      font-size: clamp(22px, 3.2vh, 32px);
+      padding: clamp(14px, 2.2vh, 20px) clamp(36px, 5vw, 60px);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       2. メイン学習画面（ヘッダー + ステップエリア）
+       ========================================================================== */
+    #screen-play {
+      justify-content: space-between;
+      gap: clamp(6px, 1.2vh, 12px);
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 20px;
+      padding: clamp(6px, 1vh, 10px) clamp(12px, 2vw, 24px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      flex-shrink: 0;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1.5vw, 16px);
+    }
+
+    .progress-text {
+      font-size: clamp(18px, 2.6vh, 26px);
+      font-weight: 600;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: clamp(4px, 0.6vw, 8px);
+    }
+
+    .p-dot {
+      width: clamp(10px, 1.5vh, 15px);
+      height: clamp(10px, 1.5vh, 15px);
+      border-radius: 50%;
+      background: #E2E8F0;
+      transition: all 0.25s ease;
+    }
+
+    .p-dot.done {
+      background: var(--accent-green);
+    }
+
+    .p-dot.current {
+      background: var(--primary);
+      transform: scale(1.25);
+      box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.3);
+    }
+
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 0.8vw, 10px);
+    }
+
+    .step-pill {
+      padding: clamp(4px, 0.7vh, 7px) clamp(10px, 1.3vw, 16px);
+      border-radius: 999px;
+      font-size: clamp(12px, 1.7vh, 16px);
+      font-weight: 600;
+      background: #EDF2F7;
+      color: #A0AEC0;
+      white-space: nowrap;
+    }
+
+    .step-pill.active {
+      background: #EBF8FF;
+      color: #2B6CB0;
+      border: 2px solid #90CDF4;
+    }
+
+    .step-pill.completed {
+      background: #F0FFF4;
+      color: #2F855A;
+    }
+
+    /* ステップごとのメインステージ */
+    .stage-container {
+      width: 100%;
+      max-width: 1280px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-panel {
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(8px, 1.4vh, 16px);
+    }
+
+    .step-panel.active {
+      display: flex;
+    }
+
+    /* ガイドメッセージバー */
+    .instruction-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(10px, 1.8vw, 20px);
+      background: #FFFFFF;
+      border: 2px solid #FBD38D;
+      border-radius: 20px;
+      padding: clamp(8px, 1.2vh, 14px) clamp(16px, 2.5vw, 28px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      flex-shrink: 0;
+    }
+
+    .instruction-text {
+      font-size: clamp(18px, 2.7vh, 28px);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .instruction-text strong {
+      color: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       ステップ1：カルタ取りグリッド（5列 × 2段）
+       ========================================================================== */
+    .karuta-grid {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: clamp(10px, 1.8vmin, 22px);
+      padding: clamp(4px, 0.8vh, 10px);
+    }
+
+    .karuta-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+      border: 4px solid #38A169;
+      border-radius: 20px;
+      box-shadow: 0 6px 0 #2F855A, 0 10px 18px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+      overflow: hidden;
+    }
+
+    /* カルタ札の内側の和風枠線 */
+    .karuta-card::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 2px solid rgba(56, 161, 105, 0.25);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .karuta-card:hover {
+      transform: translateY(-3px);
+      background: #F0FFF4;
+    }
+
+    .karuta-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #2F855A;
+    }
+
+    .karuta-char {
+      font-family: var(--font-kyokasho);
+      font-weight: 600;
+      color: #1A202C;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      pointer-events: none;
+    }
+
+    /* 1文字札と2文字札（拗音）の文字サイズ自動調整 */
+    .karuta-char.len-1 {
+      font-size: clamp(44px, 9.5vmin, 96px);
+    }
+
+    .karuta-char.len-2 {
+      font-size: clamp(32px, 6.8vmin, 68px);
+    }
+
+    /* 不正解時の揺れアニメーション */
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-2deg); }
+      40% { transform: translateX(10px) rotate(2deg); }
+      60% { transform: translateX(-8px) rotate(-1deg); }
+      80% { transform: translateX(8px) rotate(1deg); }
+    }
+
+    .karuta-card.wrong {
+      animation: cardShake 0.42s ease;
+      border-color: #E53E3E;
+      box-shadow: 0 6px 0 #C53030;
+      background: #FFF5F5;
+    }
+
+    /* 正解時のポップアニメーション */
+    @keyframes cardCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .karuta-card.correct {
+      animation: cardCorrect 0.45s ease;
+      border-color: #DD6B20;
+      box-shadow: 0 6px 0 #C05621;
+      background: #FEFCBF;
+    }
+
+    /* 音声再生中の波紋バッジ */
+    .sound-wave {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+    .speaking .sound-wave {
+      animation: pulseSound 0.6s infinite alternate;
+    }
+    @keyframes pulseSound {
+      from { transform: scale(1); }
+      to { transform: scale(1.28); }
+    }
+
+    /* ==========================================================================
+       ステップ2 & 3：手書き練習キャンバスエリア
+       ========================================================================== */
+    .canvas-workspace {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .canvas-frame {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: clamp(10px, 1.6vmin, 18px);
+      box-shadow: 0 10px 28px rgba(45, 55, 72, 0.12);
+      border: 4px solid #CBD5E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #draw-canvas {
+      display: block;
+      touch-action: none; /* タッチペン・指でのスクロールやズームを完全防止 */
+      cursor: crosshair;
+      background: #FFFFFF;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.5vw, 32px);
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    /* ==========================================================================
+       ステップ4：振り返り・比較フェーズ
+       ========================================================================== */
+    .compare-container {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 3vw, 44px);
+    }
+
+    .compare-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 24px;
+      padding: clamp(10px, 1.8vmin, 20px);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    .compare-card.trace-card {
+      border-color: #90CDF4;
+    }
+
+    .compare-card.free-card {
+      border-color: #FBD38D;
+    }
+
+    .compare-label {
+      font-size: clamp(16px, 2.3vh, 22px);
+      font-weight: 600;
+      padding: 4px 18px;
+      border-radius: 999px;
+    }
+
+    .trace-card .compare-label {
+      background: #EBF8FF;
+      color: #2B6CB0;
+    }
+
+    .free-card .compare-label {
+      background: #FEF3C7;
+      color: #D97706;
+    }
+
+    .compare-canvas {
+      display: block;
+      background: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       3. 結果・お祝い画面
+       ========================================================================== */
+    .result-card {
+      background: #FFFFFF;
+      border: 4px solid #F6AD55;
+      border-radius: 32px;
+      padding: clamp(20px, 3.5vh, 36px) clamp(24px, 4vw, 48px);
+      max-width: 920px;
+      width: 94%;
+      max-height: 92vh;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(221, 107, 32, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(12px, 2vh, 20px);
+    }
+
+    .celebration-stars {
+      font-size: clamp(32px, 5vh, 52px);
+      letter-spacing: 8px;
+      animation: bounceStars 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes bounceStars {
+      from { transform: translateY(0); }
+      to { transform: translateY(-6px); }
+    }
+
+    .result-title {
+      font-size: clamp(26px, 4.4vh, 44px);
+      font-weight: 600;
+      color: #DD6B20;
+    }
+
+    .result-sub {
+      font-size: clamp(16px, 2.3vh, 22px);
+      color: #4A5568;
+    }
+
+    .learned-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(8px, 1.4vmin, 14px);
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .learned-item {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 16px;
+      padding: clamp(8px, 1.4vh, 14px) 6px;
+      font-size: clamp(20px, 3.2vh, 30px);
+      font-weight: 600;
+      color: #2D3748;
+      box-shadow: 0 3px 0 #F6E05E;
+    }
+
+    /* トースト通知（alert()の代替） */
+    #toast-box {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #2D3748;
+      color: #FFFFFF;
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: clamp(15px, 2.1vh, 20px);
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 9999;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      pointer-events: none;
+    }
+
+    #toast-box.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 花吹雪キャンバス */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- トースト通知 -->
+    <div id="toast-box" role="status" aria-live="polite"></div>
+
+    <!-- お祝い用花吹雪キャンバス -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ======================================================================
+         画面1：スタート画面
+         ====================================================================== -->
+    <section id="screen-start" class="screen active">
+      <div class="start-card">
+        <div class="title-badge">ぜんぶで 10もん チャレンジ！</div>
+        <h1 class="app-title">ひらがな　<span>かるた</span></h1>
+        <p class="start-note">タッチペン・ゆび・マウスで かけるよ！（104もじ から ランダムしゅつだい）</p>
+        <button id="btn-start" class="btn btn-primary btn-start-big">▶ はじめる</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         画面2：メイン学習画面（4ステップ進行）
+         ====================================================================== -->
+    <section id="screen-play" class="screen">
+      <!-- 上部ヘッダー：進捗と現在のステップ -->
+      <header class="top-bar">
+        <div class="progress-box">
+          <div id="progress-label" class="progress-text">1 / 10 もんめ</div>
+          <div id="progress-dots" class="progress-dots"></div>
+        </div>
+        <div class="step-indicator">
+          <div id="pill-1" class="step-pill active">1. かるた</div>
+          <div id="pill-2" class="step-pill">2. なぞりがき</div>
+          <div id="pill-3" class="step-pill">3. なぞりなし</div>
+          <div id="pill-4" class="step-pill">4. くらべる</div>
+        </div>
+      </header>
+
+      <main class="stage-container">
+        <!-- ステップ1：音声再生・カルタ選択フェーズ -->
+        <div id="step-1" class="step-panel active">
+          <div class="instruction-banner">
+            <span class="instruction-text">おとを きいて、おなじ ひらがなの ふだを えらぼう！</span>
+            <button id="btn-replay-audio" class="btn btn-blue">
+              <span class="sound-wave">🔊</span> 音声を聞く
+            </button>
+          </div>
+          <div id="karuta-grid" class="karuta-grid"></div>
+        </div>
+
+        <!-- ステップ2：なぞり書きフェーズ -->
+        <div id="step-2" class="step-panel">
+          <div class="instruction-banner">
+            <span class="instruction-text">うすい おてほんに そって、ていねいに <strong>なぞって</strong> かこう！</span>
+            <button id="btn-replay-step2" class="btn btn-blue" style="padding: 8px 18px; font-size: clamp(14px, 1.9vh, 18px);">
+              <span class="sound-wave">🔊</span> おとをきく
+            </button>
+          </div>
+          <div id="workspace-2" class="canvas-workspace">
+            <div class="canvas-frame">
+              <canvas id="draw-canvas"></canvas>
+            </div>
+          </div>
+          <div class="action-bar">
+            <button id="btn-clear-trace" class="btn btn-neutral">🔄 書き直し（クリア）</button>
+            <button id="btn-done-trace" class="btn btn-primary">なぞり完了（次へ） ➡</button>
+          </div>
+        </div>
+
+        <!-- ステップ3：なぞりなし書きフェーズ -->
+        <div id="step-3" class="step-panel">
+          <div class="instruction-banner">
+            <span class="instruction-text">こんどは おてほんが ないよ！「<strong id="target-hint-text">あ</strong>」を おもいだして かこう！</span>
+          </div>
+          <div id="workspace-3" class="canvas-workspace">
+            <!-- draw-canvas を動的にこの枠へ移動して使用 -->
+          </div>
+          <div class="action-bar">
+            <button id="btn-clear-free" class="btn btn-neutral">🔄 書き直し（クリア）</button>
+            <button id="btn-done-free" class="btn btn-green">✅ 完了</button>
+          </div>
+        </div>
+
+        <!-- ステップ4：振り返り・比較フェーズ -->
+        <div id="step-4" class="step-panel">
+          <div class="instruction-banner">
+            <span class="instruction-text">じょうずに かけたかな？ 2つを くらべてみよう！</span>
+          </div>
+          <div id="compare-container" class="compare-container">
+            <div class="compare-card trace-card">
+              <div class="compare-label">① なぞり書きした文字</div>
+              <canvas id="compare-canvas-trace" class="compare-canvas"></canvas>
+            </div>
+            <div class="compare-card free-card">
+              <div class="compare-label">② なぞりなしで書いた文字</div>
+              <canvas id="compare-canvas-free" class="compare-canvas"></canvas>
+            </div>
+          </div>
+          <div class="action-bar">
+            <button id="btn-next-question" class="btn btn-primary">次の問題へ ➡</button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ======================================================================
+         画面3：結果・お祝い画面
+         ====================================================================== -->
+    <section id="screen-result" class="screen">
+      <div class="result-card">
+        <div class="celebration-stars">🌟🎉🏆🎉🌟</div>
+        <h2 class="result-title">10もん ぜんぶ クリア！ すごいね！</h2>
+        <p class="result-sub">きょう れんしゅうした 10個の ひらがな</p>
+        <div id="learned-list" class="learned-list"></div>
+        <button id="btn-restart" class="btn btn-primary btn-start-big">🔄 もう一度あそぶ</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * ひらがな かるた＆かきかたマスター メインロジック
+     * ==========================================================================
+     */
+
+    // 1. 出題データプール（全104文字）
+    const HIRAGANA_SEION = [
+      'あ','い','う','え','お',
+      'か','き','く','け','こ',
+      'さ','し','す','せ','そ',
+      'た','ち','つ','て','と',
+      'な','に','ぬ','ね','の',
+      'は','ひ','ふ','へ','ほ',
+      'ま','み','む','め','も',
+      'や','ゆ','よ',
+      'ら','り','る','れ','ろ',
+      'わ','を','ん'
+    ]; // 46文字
+
+    const HIRAGANA_DAKUON = [
+      'が','ぎ','ぐ','げ','ご',
+      'ざ','じ','ず','ぜ','ぞ',
+      'だ','ぢ','づ','で','ど',
+      'ば','び','ぶ','べ','ぼ'
+    ]; // 20文字
+
+    const HIRAGANA_HANDAKUON = [
+      'ぱ','ぴ','ぷ','ぺ','ぽ'
+    ]; // 5文字
+
+    const HIRAGANA_YOUON = [
+      'きゃ','きゅ','きょ',
+      'しゃ','しゅ','しょ',
+      'ちゃ','ちゅ','ちょ',
+      'にゃ','にゅ','にょ',
+      'ひゃ','ひゅ','ひょ',
+      'みゃ','みゅ','みょ',
+      'りゃ','りゅ','りょ',
+      'ぎゃ','ぎゅ','ぎょ',
+      'じゃ','じゅ','じょ',
+      'びゃ','びゅ','びょ',
+      'ぴゃ','ぴゅ','ぴょ'
+    ]; // 33文字
+
+    // 合計 104文字
+    const ALL_HIRAGANA = [
+      ...HIRAGANA_SEION,
+      ...HIRAGANA_DAKUON,
+      ...HIRAGANA_HANDAKUON,
+      ...HIRAGANA_YOUON
+    ];
+
+    // 読み上げ用の音声補正マップ（単音で不自然な読みになりやすい文字を補正）
+    const PRONUNCIATION_MAP = {
+      'を': 'お',
+      'は': 'は',
+      'へ': 'へ',
+      'ぢ': 'じ',
+      'づ': 'ず'
+    };
+
+    // アプリ全体の状態管理
+    const state = {
+      questions: [],       // 1セット10問の正解文字配列
+      currentIndex: 0,     // 現在の問題番号 (0〜9)
+      currentStep: 1,      // 現在のステップ (1〜4)
+      karutaDeck: [],      // 現在のカルタ10枚
+      traceStrokes: [],    // ステップ2で描いたストローク配列（正規化座標 0..1）
+      freeStrokes: [],     // ステップ3で描いたストローク配列（正規化座標 0..1）
+      activeStrokes: [],   // 現在キャンバスで編集中のストローク配列
+      isDrawing: false,
+      activePointerId: null,
+      cellSize: 300,       // 手書きマス1マスの現在の論理ピクセルサイズ
+      selectedVoice: null
+    };
+
+    // DOM要素の取得
+    const screens = {
+      start: document.getElementById('screen-start'),
+      play: document.getElementById('screen-play'),
+      result: document.getElementById('screen-result')
+    };
+
+    const stepPanels = {
+      1: document.getElementById('step-1'),
+      2: document.getElementById('step-2'),
+      3: document.getElementById('step-3'),
+      4: document.getElementById('step-4')
+    };
+
+    const stepPills = {
+      1: document.getElementById('pill-1'),
+      2: document.getElementById('pill-2'),
+      3: document.getElementById('pill-3'),
+      4: document.getElementById('pill-4')
+    };
+
+    const drawCanvas = document.getElementById('draw-canvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const canvasFrame = document.querySelector('.canvas-frame');
+    const workspace2 = document.getElementById('workspace-2');
+    const workspace3 = document.getElementById('workspace-3');
+
+    const compareCanvasTrace = document.getElementById('compare-canvas-trace');
+    const compareCanvasFree = document.getElementById('compare-canvas-free');
+
+    // ==========================================================================
+    // 効果音システム（Web Audio API - 音声読み上げと音量バランスを均一化）
+    // ==========================================================================
+    let audioCtx = null;
+    let masterGainNode = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+          // 読み上げ音声（SpeechSynthesis）の最大音量とバランスが合うよう出力レベルを調整
+          masterGainNode = audioCtx.createGain();
+          masterGainNode.gain.setValueAtTime(0.45, audioCtx.currentTime);
+          masterGainNode.connect(audioCtx.destination);
+          audioCtx._outputNode = masterGainNode;
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // ピンポン！（正解音）
+    function playCorrectSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dest = ctx._outputNode || ctx.destination;
+
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(659.25, now); // E5
+        gain1.gain.setValueAtTime(0.45, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc1.connect(gain1);
+        gain1.connect(dest);
+        osc1.start(now);
+        osc1.stop(now + 0.28);
+
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(880, now + 0.14); // A5
+        gain2.gain.setValueAtTime(0.5, now + 0.14);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc2.connect(gain2);
+        gain2.connect(dest);
+        osc2.start(now + 0.14);
+        osc2.stop(now + 0.6);
+      } catch (e) {
+        // 音声再生エラー時は無視
+      }
+    }
+
+    // ブブー（不正解音・やさしい低音）
+    function playWrongSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dest = ctx._outputNode || ctx.destination;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.setValueAtTime(145, now + 0.16);
+
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } catch (e) {}
+    }
+
+    // ファンファーレ（10問クリア音）
+    function playFanfareSound() {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const dest = ctx._outputNode || ctx.destination;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const now = ctx.currentTime + idx * 0.13;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (idx === 3 ? 0.85 : 0.28));
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(now);
+          osc.stop(now + (idx === 3 ? 0.85 : 0.28));
+        });
+      } catch (e) {}
+    }
+
+    // ==========================================================================
+    // 日本語音声合成（Web Speech API）
+    // ==========================================================================
+    function loadJapaneseVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const jaVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('ja'));
+      if (jaVoices.length > 0) {
+        // 幼児・小学生に聞き取りやすい明るく明瞭な音声を優先選択（男性の低い声は後回し）
+        const preferredKeywords = ['Nanami', 'Ayumi', 'Haruka', 'Kyoko', 'O-Ren', 'Google', 'Siri'];
+        const maleKeywords = ['Ichiro', 'Keita', 'Hattori', 'Otoya'];
+
+        let chosen = null;
+        for (const kw of preferredKeywords) {
+          chosen = jaVoices.find(v => v.name.includes(kw));
+          if (chosen) break;
+        }
+        if (!chosen) {
+          chosen = jaVoices.find(v => !maleKeywords.some(m => v.name.includes(m))) || jaVoices[0];
+        }
+        state.selectedVoice = chosen;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      loadJapaneseVoice();
+      window.speechSynthesis.onvoiceschanged = loadJapaneseVoice;
+    }
+
+    let speakTimer = null;
+
+    function speakHiragana(charText) {
+      if (!('speechSynthesis' in window)) {
+        showToast(`「${charText}」`);
+        return;
+      }
+
+      try {
+        if (!state.selectedVoice) {
+          loadJapaneseVoice();
+        }
+
+        window.speechSynthesis.cancel();
+        clearTimeout(speakTimer);
+
+        // cancel()直後の語頭切れを防ぐためわずかに待ってから明瞭に発音
+        speakTimer = setTimeout(() => {
+          const baseText = PRONUNCIATION_MAP[charText] || charText;
+          // 音声エンジンの立ち上がりフェードインで音量が小さくなるのを防ぐため全角スペースを前置
+          const speakText = `　${baseText}`;
+          const utter = new SpeechSynthesisUtterance(speakText);
+          utter.lang = 'ja-JP';
+          utter.rate = 0.68;   // ゆっくり・一音ずつはっきり発音
+          utter.pitch = 1.28;  // 低くこもらないよう明るく高めの声に調整
+          utter.volume = 1.0;  // 最大音量
+          if (state.selectedVoice) {
+            utter.voice = state.selectedVoice;
+          }
+
+          const btn1 = document.getElementById('btn-replay-audio');
+          const btn2 = document.getElementById('btn-replay-step2');
+          utter.onstart = () => {
+            btn1.classList.add('speaking');
+            btn2.classList.add('speaking');
+          };
+          utter.onend = () => {
+            btn1.classList.remove('speaking');
+            btn2.classList.remove('speaking');
+          };
+          utter.onerror = () => {
+            btn1.classList.remove('speaking');
+            btn2.classList.remove('speaking');
+          };
+
+          window.speechSynthesis.speak(utter);
+        }, 60);
+      } catch (e) {
+        showToast(`「${charText}」`);
+      }
+    }
+
+    // トースト通知表示
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      box.textContent = message;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('show');
+      }, 1800);
+    }
+
+    // ==========================================================================
+    // 配列シャッフル・出題セット生成（重複防止ロジック）
+    // ==========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateNewSet() {
+      // 104文字の中から重複なしで10文字を抽出
+      const shuffledAll = shuffleArray(ALL_HIRAGANA);
+      state.questions = shuffledAll.slice(0, 10);
+      state.currentIndex = 0;
+    }
+
+    function generateKarutaDeck(targetChar) {
+      // 正解文字以外の103文字からランダムに9枚抽出してシャッフル
+      const others = ALL_HIRAGANA.filter(c => c !== targetChar);
+      const distractors = shuffleArray(others).slice(0, 9);
+      return shuffleArray([targetChar, ...distractors]);
+    }
+
+    // ==========================================================================
+    // 画面遷移・進行管理
+    // ==========================================================================
+    function switchScreen(screenName) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[screenName].classList.add('active');
+    }
+
+    function updateHeaderProgress() {
+      const idx = state.currentIndex;
+      document.getElementById('progress-label').textContent = `${idx + 1} / 10 もんめ`;
+
+      const dotsContainer = document.getElementById('progress-dots');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'p-dot';
+        if (i < idx) dot.classList.add('done');
+        else if (i === idx) dot.classList.add('current');
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    function setStep(stepNum) {
+      state.currentStep = stepNum;
+
+      // ステップパネル切替
+      Object.entries(stepPanels).forEach(([num, panel]) => {
+        panel.classList.toggle('active', Number(num) === stepNum);
+      });
+
+      // 上部ステップピル更新
+      Object.entries(stepPills).forEach(([num, pill]) => {
+        const n = Number(num);
+        pill.classList.remove('active', 'completed');
+        if (n === stepNum) pill.classList.add('active');
+        else if (n < stepNum) pill.classList.add('completed');
+      });
+
+      const targetChar = state.questions[state.currentIndex];
+
+      if (stepNum === 1) {
+        renderKarutaGrid();
+        // 問題開始時に自動で1回音声再生
+        setTimeout(() => speakHiragana(targetChar), 260);
+      } else if (stepNum === 2) {
+        // なぞり書きフェーズへキャンバスを移動・初期化
+        workspace2.appendChild(canvasFrame);
+        state.traceStrokes = [];
+        state.activeStrokes = state.traceStrokes;
+        resizeAndRedrawCanvas();
+      } else if (stepNum === 3) {
+        // なぞりなし書きフェーズへキャンバスを移動・初期化
+        document.getElementById('target-hint-text').textContent = targetChar;
+        workspace3.appendChild(canvasFrame);
+        state.freeStrokes = [];
+        state.activeStrokes = state.freeStrokes;
+        resizeAndRedrawCanvas();
+      } else if (stepNum === 4) {
+        // 比較フェーズの描画
+        const nextBtn = document.getElementById('btn-next-question');
+        if (state.currentIndex === 9) {
+          nextBtn.textContent = '🎉 おわり（結果を見る）';
+          nextBtn.className = 'btn btn-green';
+        } else {
+          nextBtn.textContent = '次の問題へ ➡';
+          nextBtn.className = 'btn btn-primary';
+        }
+        renderComparisonCanvases();
+      }
+    }
+
+    function startQuestion(index) {
+      state.currentIndex = index;
+      const targetChar = state.questions[index];
+      state.karutaDeck = generateKarutaDeck(targetChar);
+      state.traceStrokes = [];
+      state.freeStrokes = [];
+      updateHeaderProgress();
+      setStep(1);
+    }
+
+    // ==========================================================================
+    // ステップ1：カルタ札の描画と判定
+    // ==========================================================================
+    function renderKarutaGrid() {
+      const grid = document.getElementById('karuta-grid');
+      grid.innerHTML = '';
+      const targetChar = state.questions[state.currentIndex];
+      let locked = false;
+
+      state.karutaDeck.forEach(char => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'karuta-card';
+        card.setAttribute('aria-label', char);
+
+        const span = document.createElement('span');
+        span.className = `karuta-char len-${char.length}`;
+        span.textContent = char;
+        card.appendChild(span);
+
+        card.addEventListener('click', () => {
+          if (locked) return;
+
+          if (char === targetChar) {
+            locked = true;
+            card.classList.add('correct');
+            playCorrectSound();
+            showToast(`せいかい！「${targetChar}」`);
+            setTimeout(() => {
+              setStep(2);
+            }, 680);
+          } else {
+            card.classList.remove('wrong');
+            void card.offsetWidth; // アニメーション再トリガー
+            card.classList.add('wrong');
+            playWrongSound();
+            showToast('おしい！もういちど おとを きいてみよう');
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ==========================================================================
+    // 手書きキャンバス描画エンジン（国語ノートマス目・拗音左下配置・高DPI対応）
+    // ==========================================================================
+
+    /**
+     * 指定されたコンテキストにマス目・十字点線リーダー・お手本（任意）・ストロークを描画する共通関数
+     */
+    function renderPracticeSheet(ctx, logicalWidth, logicalHeight, cellSize, charText, showModel, strokes) {
+      const charCount = charText.length; // 1文字 or 2文字（拗音）
+      ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+
+      // 背景を白で塗る
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+      // 各マスの枠線と十字の点線リーダーを描画
+      for (let i = 0; i < charCount; i++) {
+        const offsetX = i * cellSize;
+
+        // 1. 十字の点線リーダー（中心で交差）
+        ctx.save();
+        ctx.strokeStyle = '#90CDF4';
+        ctx.lineWidth = Math.max(1.5, cellSize * 0.008);
+        ctx.setLineDash([Math.max(6, cellSize * 0.03), Math.max(5, cellSize * 0.025)]);
+
+        // 縦のリーダー線
+        ctx.beginPath();
+        ctx.moveTo(offsetX + cellSize / 2, 0);
+        ctx.lineTo(offsetX + cellSize / 2, cellSize);
+        ctx.stroke();
+
+        // 横のリーダー線
+        ctx.beginPath();
+        ctx.moveTo(offsetX, cellSize / 2);
+        ctx.lineTo(offsetX + cellSize, cellSize / 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. マス目の外枠線
+        ctx.save();
+        ctx.strokeStyle = '#4A5568';
+        ctx.lineWidth = Math.max(2.5, cellSize * 0.012);
+        ctx.strokeRect(offsetX + 1, 1, cellSize - 2, cellSize - 2);
+        ctx.restore();
+      }
+
+      // 3. お手本文字の描画（ステップ2のなぞり書きのみ）
+      if (showModel) {
+        ctx.save();
+        ctx.fillStyle = '#CBD5E0'; // 薄灰色のお手本
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const fontFamily = getComputedStyle(document.body).fontFamily;
+
+        if (charCount === 1) {
+          // 1文字（清音・濁音・半濁音）：マスの中心に大きく配置
+          const fontSize = Math.floor(cellSize * 0.84);
+          ctx.font = `600 ${fontSize}px ${fontFamily}`;
+          ctx.fillText(charText, cellSize * 0.5, cellSize * 0.53);
+        } else {
+          // 2文字（拗音）：
+          // 1文字目（大文字）：左マスの中心に大きく配置
+          const bigChar = charText[0];
+          const bigFontSize = Math.floor(cellSize * 0.84);
+          ctx.font = `600 ${bigFontSize}px ${fontFamily}`;
+          ctx.fillText(bigChar, cellSize * 0.5, cellSize * 0.53);
+
+          // 2文字目（小文字：「ゃ」「ゅ」「ょ」）：
+          // 右マスを十字のリーダー線で4分割した際の「左下エリア」を中心にして小さく配置
+          const smallChar = charText[1];
+          const smallFontSize = Math.floor(cellSize * 0.48);
+          const rightCellStartX = cellSize;
+          const bottomLeftCenterX = rightCellStartX + cellSize * 0.25;
+          const bottomLeftCenterY = cellSize * 0.76;
+          ctx.font = `600 ${smallFontSize}px ${fontFamily}`;
+          ctx.fillText(smallChar, bottomLeftCenterX, bottomLeftCenterY);
+        }
+        ctx.restore();
+      }
+
+      // 4. ユーザーが描いたストロークの描画（正規化座標 0..1 から論理座標へ変換）
+      ctx.save();
+      ctx.strokeStyle = '#1A202C';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3, cellSize * 0.024);
+
+      for (const stroke of strokes) {
+        if (!stroke || stroke.length === 0) continue;
+        ctx.beginPath();
+        const first = stroke[0];
+        ctx.moveTo(first.x * logicalWidth, first.y * logicalHeight);
+
+        if (stroke.length === 1) {
+          // 点（タップのみ）の場合も丸く描画
+          ctx.lineTo(first.x * logicalWidth + 0.1, first.y * logicalHeight + 0.1);
+        } else {
+          for (let i = 1; i < stroke.length; i++) {
+            const pt = stroke[i];
+            ctx.lineTo(pt.x * logicalWidth, pt.y * logicalHeight);
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * 現在のウィンドウサイズに合わせて手書きキャンバスの寸法を計算・再描画
+     */
+    function resizeAndRedrawCanvas() {
+      if (state.currentStep !== 2 && state.currentStep !== 3) return;
+
+      const targetChar = state.questions[state.currentIndex];
+      if (!targetChar) return;
+
+      const charCount = targetChar.length; // 1 or 2
+      const workspace = state.currentStep === 2 ? workspace2 : workspace3;
+      const rect = workspace.getBoundingClientRect();
+
+      // 余白を差し引いた最大利用可能サイズ
+      const availW = Math.max(180, rect.width - 40);
+      const availH = Math.max(180, rect.height - 32);
+
+      // 1マスの最大サイズを決定（横並び2マスの場合は幅を2で割る）
+      const cellSize = Math.floor(Math.min(availH, availW / charCount));
+      state.cellSize = cellSize;
+
+      const logicalW = cellSize * charCount;
+      const logicalH = cellSize;
+      const dpr = window.devicePixelRatio || 1;
+
+      drawCanvas.style.width = `${logicalW}px`;
+      drawCanvas.style.height = `${logicalH}px`;
+      drawCanvas.width = Math.round(logicalW * dpr);
+      drawCanvas.height = Math.round(logicalH * dpr);
+
+      drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const showModel = state.currentStep === 2;
+      renderPracticeSheet(drawCtx, logicalW, logicalH, cellSize, targetChar, showModel, state.activeStrokes);
+    }
+
+    /**
+     * ステップ4（振り返り・比較フェーズ）の左右キャンバスを描画
+     */
+    function renderComparisonCanvases() {
+      if (state.currentStep !== 4) return;
+
+      const targetChar = state.questions[state.currentIndex];
+      const charCount = targetChar.length;
+      const container = document.getElementById('compare-container');
+      const rect = container.getBoundingClientRect();
+
+      // 左右2枚のカードが横並びで綺麗に収まるように1マスのサイズを算出
+      const totalAvailW = Math.max(280, rect.width - 96);
+      const singleCardMaxW = totalAvailW / 2;
+      const singleCardMaxH = Math.max(140, rect.height - 76);
+
+      const cellSize = Math.floor(Math.min(singleCardMaxH, singleCardMaxW / charCount));
+      const logicalW = cellSize * charCount;
+      const logicalH = cellSize;
+      const dpr = window.devicePixelRatio || 1;
+
+      // 左側：なぞり書きした文字（薄灰色お手本＋ユーザー筆跡）
+      compareCanvasTrace.style.width = `${logicalW}px`;
+      compareCanvasTrace.style.height = `${logicalH}px`;
+      compareCanvasTrace.width = Math.round(logicalW * dpr);
+      compareCanvasTrace.height = Math.round(logicalH * dpr);
+      const ctxTrace = compareCanvasTrace.getContext('2d');
+      ctxTrace.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderPracticeSheet(ctxTrace, logicalW, logicalH, cellSize, targetChar, true, state.traceStrokes);
+
+      // 右側：なぞりなしで書いた文字（マス目＋ユーザー筆跡）
+      compareCanvasFree.style.width = `${logicalW}px`;
+      compareCanvasFree.style.height = `${logicalH}px`;
+      compareCanvasFree.width = Math.round(logicalW * dpr);
+      compareCanvasFree.height = Math.round(logicalH * dpr);
+      const ctxFree = compareCanvasFree.getContext('2d');
+      ctxFree.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderPracticeSheet(ctxFree, logicalW, logicalH, cellSize, targetChar, false, state.freeStrokes);
+    }
+
+    // ==========================================================================
+    // Pointer Events による高精度なペン・タッチ・マウス描画処理
+    // ==========================================================================
+    function getNormalizedPoint(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      // 画面上の表示矩形に対する正確な相対比率 (0.0 〜 1.0) を計算
+      const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      return { x: nx, y: ny };
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (state.isDrawing) return;
+      e.preventDefault();
+      drawCanvas.setPointerCapture(e.pointerId);
+      state.isDrawing = true;
+      state.activePointerId = e.pointerId;
+
+      const pt = getNormalizedPoint(e);
+      state.activeStrokes.push([pt]);
+      redrawCurrentOnly();
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!state.isDrawing || e.pointerId !== state.activePointerId) return;
+      e.preventDefault();
+
+      // 高頻度イベント（ペン入力等）のcoalescedEventsにも対応して滑らかな線を実現
+      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      const currentStroke = state.activeStrokes[state.activeStrokes.length - 1];
+      if (!currentStroke) return;
+
+      for (const ev of events) {
+        currentStroke.push(getNormalizedPoint(ev));
+      }
+      redrawCurrentOnly();
+    });
+
+    function finishStroke(e) {
+      if (!state.isDrawing || e.pointerId !== state.activePointerId) return;
+      state.isDrawing = false;
+      state.activePointerId = null;
+      try {
+        drawCanvas.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+    }
+
+    drawCanvas.addEventListener('pointerup', finishStroke);
+    drawCanvas.addEventListener('pointercancel', finishStroke);
+
+    function redrawCurrentOnly() {
+      const targetChar = state.questions[state.currentIndex];
+      const charCount = targetChar.length;
+      const logicalW = state.cellSize * charCount;
+      const logicalH = state.cellSize;
+      const showModel = state.currentStep === 2;
+      renderPracticeSheet(drawCtx, logicalW, logicalH, state.cellSize, targetChar, showModel, state.activeStrokes);
+    }
+
+    // ==========================================================================
+    // 完了・お祝い画面と花吹雪アニメーション
+    // ==========================================================================
+    let confettiAnimId = null;
+
+    function showResultScreen() {
+      switchScreen('result');
+      playFanfareSound();
+
+      const listEl = document.getElementById('learned-list');
+      listEl.innerHTML = '';
+      state.questions.forEach((char, idx) => {
+        const item = document.createElement('div');
+        item.className = 'learned-item';
+        item.textContent = `${idx + 1}. ${char}`;
+        listEl.appendChild(item);
+      });
+
+      startConfetti();
+    }
+
+    function startConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#FF8A3D', '#48BB78', '#4299E1', '#ED64A6', '#ECC94B', '#9F7AEA'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 8 + Math.random() * 8,
+        h: 12 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2 + Math.random() * 3.5,
+        vx: -1.5 + Math.random() * 3,
+        rot: Math.random() * Math.PI * 2,
+        vrot: -0.08 + Math.random() * 0.16
+      }));
+
+      let frameCount = 0;
+      function loop() {
+        frameCount++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          if (p.y > canvas.height + 20 && frameCount < 240) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        if (frameCount < 320) {
+          confettiAnimId = requestAnimationFrame(loop);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      cancelAnimationFrame(confettiAnimId);
+      loop();
+    }
+
+    // ==========================================================================
+    // ボタンイベント・ウィンドウリサイズ処理
+    // ==========================================================================
+    document.getElementById('btn-start').addEventListener('click', () => {
+      getAudioContext();
+      generateNewSet();
+      switchScreen('play');
+      startQuestion(0);
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      cancelAnimationFrame(confettiAnimId);
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      confettiCanvas.getContext('2d').clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      generateNewSet();
+      switchScreen('play');
+      startQuestion(0);
+    });
+
+    document.getElementById('btn-replay-audio').addEventListener('click', () => {
+      speakHiragana(state.questions[state.currentIndex]);
+    });
+
+    document.getElementById('btn-replay-step2').addEventListener('click', () => {
+      speakHiragana(state.questions[state.currentIndex]);
+    });
+
+    // ステップ2：書き直し（クリア）
+    document.getElementById('btn-clear-trace').addEventListener('click', () => {
+      state.traceStrokes.length = 0;
+      redrawCurrentOnly();
+    });
+
+    // ステップ2：なぞり完了（次へ）
+    document.getElementById('btn-done-trace').addEventListener('click', () => {
+      if (state.traceStrokes.length === 0) {
+        showToast('まずは ゆびや ペンで なぞってみよう！');
+        return;
+      }
+      setStep(3);
+    });
+
+    // ステップ3：書き直し（クリア）
+    document.getElementById('btn-clear-free').addEventListener('click', () => {
+      state.freeStrokes.length = 0;
+      redrawCurrentOnly();
+    });
+
+    // ステップ3：完了
+    document.getElementById('btn-done-free').addEventListener('click', () => {
+      if (state.freeStrokes.length === 0) {
+        showToast('まずは じぶんで かいてみよう！');
+        return;
+      }
+      playCorrectSound();
+      setStep(4);
+    });
+
+    // ステップ4：次の問題へ / 結果を見る
+    document.getElementById('btn-next-question').addEventListener('click', () => {
+      if (state.currentIndex < 9) {
+        startQuestion(state.currentIndex + 1);
+      } else {
+        showResultScreen();
+      }
+    });
+
+    // ウィンドウリサイズ時の自動サイズ再計算＆再描画（座標ズレ完全防止）
+    window.addEventListener('resize', () => {
+      if (screens.play.classList.contains('active')) {
+        if (state.currentStep === 2 || state.currentStep === 3) {
+          resizeAndRedrawCanvas();
+        } else if (state.currentStep === 4) {
+          renderComparisonCanvases();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
